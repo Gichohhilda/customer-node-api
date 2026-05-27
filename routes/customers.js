@@ -5,7 +5,7 @@ const db = require("../db/db");
 
 router.get("/", async (req, res) => {
   try {
-    const [rows] = await db.query("SELECT * FROM customers");
+    const [rows] = await db.query("SELECT  customer_id, full_name, email FROM customers");
 
     res.status(200).json({
      success: true,
@@ -14,6 +14,8 @@ router.get("/", async (req, res) => {
     });
 
   } catch (err) {
+
+    console.log(err);
 
     res.status(500).json({
       success: false,
@@ -28,7 +30,7 @@ router.get("/:customer_id", async (req, res) => {
   try {
 
     const [rows] = await db.query(
-    "SELECT * FROM customers WHERE customer_id = ?"
+    "SELECT  customer_id, full_name, email FROM customers WHERE customer_id = ?"
     [req.params.id]
   );
 
