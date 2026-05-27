@@ -6,30 +6,66 @@ const db = require("../db/db");
 router.get("/", async (req, res) => {
   try {
     const [rows] = await db.query("SELECT * FROM customers");
-    res.json(rows);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+
+    res.status(200).json({
+     success: true,
+     message: "Customers retrieved successfully",
+     data: rows
+    });
+
+  } catch (err) {
+
+    res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+
   }
 });
 
 
 router.get("/:customer_id", async (req, res) => {
   try {
+
     const [rows] = await db.query(
-    "SELECT * FROM customers WHERE id = ?"
+    "SELECT * FROM customers WHERE customer_id = ?"
     [req.params.id]
   );
 
-    res.json(rows[0]);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+    if (rows.length === 0) {
+     return res.status(404).json({
+        success: false,
+        message: "Customer not found"
+     });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: rows[0]
+    });
+
+  } catch (err) {
+
+    res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+
   }
 });
 
 
 router.post("/", async (req, res) => {
   try {
+
     const { full_name,email } = req.body;
+
+    if (!full_name || !email) {
+      return res.status(400).json({
+        success: false,
+        message: "full_name and email are required"
+      });
+    }
 
 
     const [result] = await db.query(
@@ -37,26 +73,52 @@ router.post("/", async (req, res) => {
     [full_name, email]
   );
 
-  res.json({customer_id: result.insertcustomer_id, full_name, email });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(201).json({
+      success: true,
+      message: "Customer created successfully",
+      customerId: result.insertCustomer_id
+    });
+
+  } catch (err) {
+
+    res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+
   }
 });
 
 
 router.put("/:customer_id", async (req, res) => {
   try {
+
     const { full_name, email } = req.body;
 
-    await db.query(
+    const [result] =  await db.query(
     "UPDATE customers SET full_name=?, email=? WHERE customer_id=?",
     [full_name, email, req.params.customer_id]
   );
 
-    res.json({ message: "Customer updated" });
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Customer not found"
+      });
+    }
 
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(200).json({
+     success: true,
+     message: "Customer updated successfully"
+    });
+
+  } catch (err) {
+
+    res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+
   }
 });
 
@@ -64,12 +126,28 @@ router.put("/:customer_id", async (req, res) => {
 router.delete("/:customer_id", async (req, res) => {
   try {
 
-    await db.query("DELETE FROM customers WHERE customer_id=?", [req.params.customer_id]);
+    const [result] = await db.query("DELETE FROM customers WHERE customer_id=?", [req.params.customer_id]);
 
-    res.json({ message: "Customer deleted" });
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Customer not found"
+      });
+    }
 
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+
+    res.status(200).json({
+     success: true,
+     message: "Customer deleted successfully"
+ });
+
+  } catch (err) {
+
+    res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+
   }
 });
 
